@@ -74,123 +74,97 @@ button:disabled{opacity:.5}
 #shallow-btn[aria-pressed="true"],#deep-btn[aria-pressed="true"]{background:rgba(14,121,165,.95);border-color:#c1f2ff;box-shadow:0 0 0 2px rgba(185,239,255,.25)}
 #reset{background:rgba(22,78,114,.85);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:15px;padding:12px 14px}
 
-/* ================= 深海波光與海浪 🌊 開場遮罩 ================= */
+/* ================= 自訂圖片開場遮罩 ================= */
 #start-overlay{
   position:fixed;inset:0;z-index:20;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:28px 24px;text-align:center;color:#fff;overflow:hidden;
-  background:linear-gradient(180deg,#1a5e82 0%,#0b324d 24%,#061e33 62%,#03101d 100%);
-}
-.cover-surface{
-  position:absolute;top:-6%;left:-15%;right:-15%;height:34%;pointer-events:none;
-  background:
-    radial-gradient(ellipse 75% 55% at 50% 0%,rgba(195,245,255,.55) 0%,rgba(90,195,235,.22) 48%,transparent 80%),
-    repeating-linear-gradient(176deg,rgba(210,250,255,.16) 0 4px,transparent 4px 16px,rgba(150,230,255,.12) 16px 20px,transparent 20px 34px);
-  -webkit-mask-image:linear-gradient(to bottom,#000 15%,transparent 95%);
-  mask-image:linear-gradient(to bottom,#000 15%,transparent 95%);
-  filter:blur(2px);
-  animation:surface-shimmer 7s ease-in-out infinite alternate;
-}
-.cover-rays{
-  position:absolute;inset:-10%;pointer-events:none;
-  background:repeating-conic-gradient(from 165deg at 50% -5%,rgba(175,240,255,0) 0deg,rgba(175,240,255,.09) 4deg,transparent 10deg,transparent 18deg);
-  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 65%);
-  mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 65%);
-  animation:sun-sway 10s ease-in-out infinite alternate;
-}
-#cover-bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.cover-bubble{
-  position:absolute;bottom:-40px;left:var(--x);width:var(--s);height:var(--s);
-  border-radius:50%;
-  border:1px solid rgba(215,248,255,.55);
-  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.45),rgba(160,235,255,.06) 65%,transparent);
-  box-shadow:0 0 6px rgba(150,230,255,.2);
-  animation:float-up var(--d) linear infinite;
-  animation-delay:var(--delay);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0 24px max(34px,env(safe-area-inset-bottom));
+  box-sizing:border-box;
+  text-align:center;color:#fff;overflow:hidden;
+  background:#000;
 }
 
-/* 🌊 徽章與標題上下浮動動畫 */
-.hero-badge{
-  position:relative;z-index:2;
-  font-size:64px;line-height:1.1;margin-bottom:10px;display:inline-block;
-  filter:drop-shadow(0 8px 20px rgba(0,198,255,.5));
-  animation:float-title 3.8s ease-in-out infinite,fade-up .8s ease-out both;
+/* 封面滿版圖片（若不想裁切到邊緣可將 cover 改成 contain） */
+#cover-image{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+  z-index:0;
+  pointer-events:none;
 }
 
-#start-overlay h1{
+/* 底部按鈕容器與微淡陰影，確保文字與按鈕清楚 */
+.start-actions{
   position:relative;z-index:2;
-  margin:0 0 20px;font-size:46px;font-weight:800;letter-spacing:.5px;
-  background:linear-gradient(90deg,#e8fcff 0%,#68dcf8 35%,#ffffff 65%,#5ce1e6 100%);
-  background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 4px 16px rgba(0,180,240,.35));
-  animation:shimmer-wave 5s linear infinite,float-title 4.2s ease-in-out infinite .2s,fade-up .8s ease-out .12s both;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  width:100%;
 }
 
-#start-overlay p{
-  position:relative;z-index:2;
-  margin:0 0 40px;max-width:310px;line-height:1.7;
-  color:rgba(224,244,255,.92);font-size:15px;font-weight:400;
-  text-shadow:0 1px 6px rgba(0,10,25,.6);
-  animation:fade-up .8s ease-out .24s both;
+.start-hint{
+  margin:0;
+  font-size:13px;
+  font-weight:500;
+  color:rgba(15,15,20,.9);
+  background:rgba(255,255,255,.45);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  padding:6px 14px;
+  border-radius:999px;
+  line-height:1.4;
 }
 
 .btn-halo-wrap{
   position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;
-  animation:fade-up .8s ease-out .36s both;
+  animation:fade-up .6s ease-out both;
 }
 .btn-halo-wrap::before,.btn-halo-wrap::after{
-  content:"";position:absolute;inset:-10px;border-radius:999px;
-  background:radial-gradient(ellipse at center,rgba(36,198,255,.35),rgba(0,145,235,.08) 70%,transparent);
-  border:1px solid rgba(110,225,255,.28);
+  content:"";position:absolute;inset:-8px;border-radius:999px;
+  background:radial-gradient(ellipse at center,rgba(36,198,255,.45),rgba(0,145,235,.12) 70%,transparent);
+  border:1px solid rgba(110,225,255,.35);
   pointer-events:none;
   animation:halo-expand 3.2s ease-in-out infinite;
 }
 .btn-halo-wrap::after{
-  inset:-22px;
-  background:radial-gradient(ellipse at center,rgba(25,175,245,.16),transparent 75%);
-  border-color:rgba(110,225,255,.14);
+  inset:-18px;
+  background:radial-gradient(ellipse at center,rgba(25,175,245,.2),transparent 75%);
+  border-color:rgba(110,225,255,.18);
   animation-delay:1.6s;
 }
 
 #start-btn{
   position:relative;z-index:2;
-  padding:17px 46px;font-size:19px;font-weight:700;letter-spacing:1px;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 42px;font-size:18px;font-weight:700;letter-spacing:1px;
   border-radius:999px;color:#fff;
   background:linear-gradient(180deg,#29c5f6 0%,#0b7dda 100%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 10px 26px rgba(0,130,225,.55);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 10px 26px rgba(0,115,210,.55);
   transition:transform .15s;
 }
 #start-btn:active{transform:scale(.95)}
 
-@keyframes surface-shimmer{
-  0%{transform:scaleX(1) translateY(0);opacity:.85}
-  100%{transform:scaleX(1.06) translateY(6px);opacity:1}
-}
 @keyframes halo-expand{
-  0%,100%{transform:scale(.96);opacity:.75}
+  0%,100%{transform:scale(.96);opacity:.8}
   50%{transform:scale(1.06);opacity:.3}
 }
-@keyframes float-title{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes shimmer-wave{0%{background-position:0% center}100%{background-position:200% center}}
-@keyframes fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){#sunlight *,#start-overlay *,.rec-dot{animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 
-<!-- 開場畫面 -->
+<!-- 開場畫面：自訂圖片 + 獨立按鈕 -->
 <div id="start-overlay">
-  <div class="cover-surface" aria-hidden="true"></div>
-  <div class="cover-rays" aria-hidden="true"></div>
-  <div id="cover-bubbles" aria-hidden="true"></div>
+  <!-- 請將你的海報圖片重新命名為 cover.jpg 並放在與 index.html 同一資料夾 -->
+  <img id="cover-image" src="./cover.jpg" alt="2027 屏東燈節封面">
 
-  <div class="hero-badge" aria-hidden="true">🌊</div>
-  <h1>OceanAR</h1>
-  <p>點擊下方按鈕並允許「動作與方向」及「相機」權限，即可在真實空間中看見鯨魚悠游。</p>
-
-  <div class="btn-halo-wrap">
-    <button id="start-btn" type="button">開始體驗 AR</button>
+  <div class="start-actions">
+    <div class="btn-halo-wrap">
+      <button id="start-btn" type="button">
+        <span>開始體驗 AR</span>
+      </button>
+    </div>
+    <p class="start-hint">點擊按鈕並允許相機與動作權限以進入 AR 體驗</p>
   </div>
 </div>
 
@@ -243,7 +217,6 @@ const controls=document.getElementById('controls');
 const hud=document.getElementById('hud');
 const startOverlay=document.getElementById('start-overlay');
 const startBtn=document.getElementById('start-btn');
-const coverBubbles=document.getElementById('cover-bubbles');
 const oceanFilter=document.getElementById('ocean-filter');
 const underwaterTint=document.getElementById('underwater-tint');
 const sunlight=document.getElementById('sunlight');
@@ -256,17 +229,6 @@ const compassHeading=document.getElementById('compass-heading');
 const depthText=document.getElementById('depth-text');
 const tempText=document.getElementById('temp-text');
 const depthMarker=document.getElementById('depth-marker');
-
-// 封面背景上升小氣泡
-for(let i=0;i<36;i++){
- const cb=document.createElement('span');cb.className='cover-bubble';
- cb.style.setProperty('--x',`${(i*29+7)%100}%`);
- cb.style.setProperty('--s',`${4+(i*5)%13}px`);
- cb.style.setProperty('--d',`${7+(i*11)%11}s`);
- cb.style.setProperty('--delay',`${-(i*1.43)%16}s`);
- cb.style.setProperty('--drift',`${(i%2?1:-1)*(8+(i*7)%35)}px`);
- coverBubbles.appendChild(cb);
-}
 
 let currentDepth=12.5,targetDepth=12.5,currentTemp=26,targetTemp=26,depthAnimId=null;
 function animateDepthGauge(toDepth,toTemp,markerPercent){
@@ -468,7 +430,7 @@ function recenter(){
  originBeta=latestBeta;
  camera.quaternion.identity();
  anchor.position.copy(basePosition);
-fishSchoolGroup.position.set(0, 0, -7);
+ fishSchoolGroup.position.set(0, 0, -7);
  swimTime=0;
  orientationReady=true;
  status.textContent=modelReady?'OceanAR 已啟動｜轉動手機觀察鯨魚與魚群':'空間已定位｜鯨魚模型載入中…';
@@ -476,9 +438,10 @@ fishSchoolGroup.position.set(0, 0, -7);
 
 // 啟動診斷：在封面直接顯示錯誤，避免被遮罩蓋住
 const startupMessage=document.createElement('div');
-startupMessage.style.cssText='position:relative;z-index:3;margin-top:20px;max-width:90vw;color:#fff;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere';
-startBtn.closest('.btn-halo-wrap').insertAdjacentElement('afterend',startupMessage);
+startupMessage.style.cssText='position:relative;z-index:3;margin-top:8px;max-width:90vw;color:#fff;background:rgba(0,0,0,.6);border-radius:10px;padding:6px 12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:none';
+startBtn.closest('.start-actions').appendChild(startupMessage);
 function showStartupMessage(message){
+ startupMessage.style.display=message?'block':'none';
  startupMessage.textContent=message;
  status.textContent=message;
 }
@@ -499,7 +462,6 @@ startBtn.addEventListener('click',async()=>{
   if(!window.isSecureContext)throw new Error('網頁不是安全連線（需要 HTTPS）');
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('此瀏覽器無法使用相機 API，請改用 Chrome 或 Safari');
 
-  // iOS 必須在使用者點擊事件中直接要求方向權限；Android 不要求此權限。
   const needsIOSPermission=typeof DeviceOrientationEvent!=='undefined' &&
     typeof DeviceOrientationEvent.requestPermission==='function';
   let orientationPromise=null;
@@ -509,9 +471,7 @@ startBtn.addEventListener('click',async()=>{
    trackingGranted=typeof DeviceOrientationEvent!=='undefined';
   }
 
-  // 先請求相機，不因方向感測器沒有回應而阻止相機啟動。
   const cameraPromise=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
-  // 即使相機等待逾時後才成功，也關閉遲到的串流，避免占用相機。
   let cameraTimedOut=false;
   cameraPromise.then(lateStream=>{if(cameraTimedOut)lateStream.getTracks().forEach(t=>t.stop())}).catch(()=>{});
   let stream;
@@ -608,7 +568,6 @@ async function loadWhale() {
 
         turtle.scale.setScalar(0.98 / maxDimension);
 
-        // 保留原始程式的 Blender / Three.js 座標軸轉換
         const blenderRotation = new THREE.Euler(
           THREE.MathUtils.degToRad(90),
           THREE.MathUtils.degToRad(0),
@@ -633,7 +592,6 @@ async function loadWhale() {
         anchor.add(turtle);
         anchor.remove(ball);
 
-        // 動畫診斷：列出每段動畫的名稱、長度與軌道數
         gltf.animations.forEach((clip, index) => {
           console.log(`動畫 ${index + 1}:`, {
             name: clip.name,
@@ -643,14 +601,13 @@ async function loadWhale() {
           });
         });
 
-        // 建立動畫播放器，並循環播放 GLB 內所有動畫
         if (gltf.animations.length > 0) {
           mixer = new THREE.AnimationMixer(turtle);
 
           for (const clip of gltf.animations) {
             const action = mixer.clipAction(clip);
             action.reset();
-            action.timeScale = 1; // Blender 原始速度
+            action.timeScale = 1;
             action.setLoop(THREE.LoopRepeat, Infinity);
             action.clampWhenFinished = false;
             action.enabled = true;
@@ -730,7 +687,6 @@ function animate(){
 
  if(active&&orientationReady){
   swimTime+=delta;
-  // 鯨魚移動由 GLB 動畫控制；保留小魚群動畫。
   updateFishSchool(swimTime);
  }
  renderer.render(scene,camera);
