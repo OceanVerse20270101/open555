@@ -84,16 +84,22 @@ button:disabled{opacity:.5}
   background:#000;
 }
 
-/* 封面滿版圖片（若不想裁切到邊緣可將 cover 改成 contain） */
+/* 同色延伸背景：上方黑、下方粉紅，補滿 contain 上下的空間 */
+#cover-backdrop{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#000 0%,#000 68%,#f25c9b 68%,#f25c9b 100%);
+}
+
+/* 完整顯示海報，不裁切左右 */
 #cover-image{
   position:absolute;inset:0;width:100%;height:100%;
-  object-fit:cover;
-  object-position:center top;
-  z-index:0;
+  object-fit:contain;
+  object-position:center center;
+  z-index:1;
   pointer-events:none;
 }
 
-/* 底部按鈕容器與微淡陰影，確保文字與按鈕清楚 */
+/* 底部按鈕容器 */
 .start-actions{
   position:relative;z-index:2;
   display:flex;flex-direction:column;align-items:center;gap:14px;
@@ -155,6 +161,7 @@ button:disabled{opacity:.5}
 
 <!-- 開場畫面：自訂圖片 + 獨立按鈕 -->
 <div id="start-overlay">
+  <div id="cover-backdrop" aria-hidden="true"></div>
   <!-- 請將你的海報圖片重新命名為 cover.jpg 並放在與 index.html 同一資料夾 -->
   <img id="cover-image" src="./cover.jpg" alt="2027 屏東燈節封面">
 
