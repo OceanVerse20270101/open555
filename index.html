@@ -73,11 +73,11 @@ button:disabled{opacity:.5}
 #shallow-btn[aria-pressed="true"],#deep-btn[aria-pressed="true"]{background:rgba(14,121,165,.95);border-color:#c1f2ff;box-shadow:0 0 0 2px rgba(185,239,255,.25)}
 #reset{background:rgba(22,78,114,.85);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:15px;padding:12px 14px}
 
-/* ================= 正常化後的封面遮罩 ================= */
+/* ================= 封面遮罩（純文字可點擊版） ================= */
 #start-overlay{
   position:fixed;inset:0;z-index:20;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-  padding:0 16px max(28px,env(safe-area-inset-bottom));
+  padding:0 16px max(34px,env(safe-area-inset-bottom));
   box-sizing:border-box;
   text-align:center;color:#fff;overflow:hidden;
   background:#041524;
@@ -90,7 +90,6 @@ button:disabled{opacity:.5}
     linear-gradient(180deg,#03101d 0%,#061d33 66%,#c94b86 100%);
 }
 
-/* 滿版顯示海報，不縮小、不留白邊，並讓主視覺偏上避開底部按鈕 */
 #cover-image{
   position:absolute;inset:0;
   width:100%;height:100%;
@@ -101,12 +100,12 @@ button:disabled{opacity:.5}
   pointer-events:none;
 }
 
-/* 底部漸層遮罩，確保按鈕與提示文字在任何海報上都清楚好讀 */
+/* 底部微暗漸層，讓純文字在海報上方清晰 */
 #start-overlay::after{
   content:"";
-  position:absolute;left:0;right:0;bottom:0;height:36vh;
+  position:absolute;left:0;right:0;bottom:0;height:32vh;
   z-index:2;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,21,36,0) 0%,rgba(4,21,36,.58) 52%,rgba(4,21,36,.9) 100%);
+  background:linear-gradient(180deg,rgba(4,21,36,0) 0%,rgba(4,21,36,.42) 55%,rgba(4,21,36,.78) 100%);
 }
 
 #cover-error{
@@ -120,56 +119,53 @@ button:disabled{opacity:.5}
   position:relative;
   z-index:4;
   width:100%;max-width:420px;
-  display:flex;flex-direction:column;align-items:center;gap:12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
   padding:0 8px;box-sizing:border-box;
-}
-
-.start-hint{
-  margin:0;
-  font-size:13px;font-weight:500;
-  color:#f2fbff;
-  background:rgba(4,22,40,.68);
-  border:1px solid rgba(174,229,255,.28);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  padding:7px 14px;border-radius:999px;line-height:1.4;
-}
-
-.btn-halo-wrap{
-  position:relative;display:inline-flex;align-items:center;justify-content:center;
   animation:fade-up .6s ease-out both;
 }
-.btn-halo-wrap::before,.btn-halo-wrap::after{
-  content:"";position:absolute;inset:-8px;border-radius:999px;
-  background:radial-gradient(ellipse at center,rgba(36,198,255,.45),rgba(0,145,235,.12) 70%,transparent);
-  border:1px solid rgba(110,225,255,.35);pointer-events:none;
-  animation:halo-expand 3.2s ease-in-out infinite;
-}
-.btn-halo-wrap::after{
-  inset:-18px;
-  background:radial-gradient(ellipse at center,rgba(25,175,245,.2),transparent 75%);
-  border-color:rgba(110,225,255,.18);animation-delay:1.6s;
-}
 
+/* 純文字可點擊區域（無底色、無外框、無光圈） */
 #start-btn{
-  position:relative;
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  padding:16px 42px;font-size:18px;font-weight:700;letter-spacing:1px;
-  border-radius:999px;color:#fff;
-  background:linear-gradient(180deg,#29c5f6 0%,#0b7dda 100%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 10px 26px rgba(0,115,210,.55);
-  transition:transform .15s;
+  background:transparent;
+  border:none;
+  border-radius:8px;
+  padding:8px 14px;
+  color:#ffffff;
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-shadow:0 2px 12px rgba(0,0,0,.72),0 0 18px rgba(255,255,255,.35);
+  cursor:pointer;
+  transition:opacity .15s,transform .15s;
 }
-#start-btn:active{transform:scale(.95)}
+#start-btn:active{
+  opacity:.7;
+  transform:scale(.97);
+}
+#start-btn:disabled{
+  opacity:.55;
+}
 
-@keyframes halo-expand{0%,100%{transform:scale(.96);opacity:.8}50%{transform:scale(1.06);opacity:.3}}
-@keyframes fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+/* 下方淡一點的引導文字 */
+.start-hint{
+  margin:0;
+  font-size:13px;
+  font-weight:400;
+  letter-spacing:1.2px;
+  color:rgba(255,255,255,.68);
+  text-shadow:0 1px 6px rgba(0,0,0,.75);
+  pointer-events:none;
+  line-height:1.4;
+}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){#sunlight *,#start-overlay *,.rec-dot{animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 
-<!-- 開場畫面：自訂圖片 + 獨立按鈕 -->
+<!-- 開場畫面：2027 屏東燈節封面 + 純文字點擊區 -->
 <div id="start-overlay">
   <div id="cover-backdrop" aria-hidden="true"></div>
   <img id="cover-image" src="./cover.jpg?v=2" alt="2027 屏東燈節封面"
@@ -177,12 +173,8 @@ button:disabled{opacity:.5}
   <div id="cover-error">找不到 <code>cover.jpg</code>，請確認與 <code>index.html</code> 在同一個資料夾且檔名完全相同。</div>
 
   <div class="start-actions">
-    <div class="btn-halo-wrap">
-      <button id="start-btn" type="button">
-        <span>開始體驗 AR</span>
-      </button>
-    </div>
-    <p class="start-hint">點擊按鈕並允許相機與動作權限以進入 AR 體驗</p>
+    <button id="start-btn" type="button">2027 屏東燈節</button>
+    <p class="start-hint">體驗 AR 請點擊上方文字</p>
   </div>
 </div>
 
@@ -217,7 +209,7 @@ button:disabled{opacity:.5}
   </div>
 </div>
 
-<div id="panel">準備就緒，請點擊「開始體驗 AR」</div>
+<div id="panel">準備就緒，請點擊「2027 屏東燈節」</div>
 <div id="controls">
   <button id="shallow-btn" type="button" aria-pressed="true">☀️ 淺海</button>
   <button id="deep-btn" type="button" aria-pressed="false">🌑 深海</button>
