@@ -37,7 +37,6 @@ body.deep #sunlight,body.deep #ocean-filter{display:none!important}
 @keyframes caustic-drift{from{transform:translate(-4%,-2%) rotate(-3deg)}to{transform:translate(4%,3%) rotate(4deg)}}
 
 #scene{pointer-events:none;z-index:2}
-/* 海水色彩覆蓋相機與鯨魚，但不遮蔽操作介面 */
 #underwater-tint{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;background:linear-gradient(180deg,rgba(13,105,155,.23),rgba(7,105,154,.19) 55%,rgba(3,65,124,.29))}
 body.deep #underwater-tint{background:linear-gradient(180deg,rgba(2,35,95,.40),rgba(0,31,87,.48) 60%,rgba(0,13,53,.58))}
 
@@ -74,57 +73,65 @@ button:disabled{opacity:.5}
 #shallow-btn[aria-pressed="true"],#deep-btn[aria-pressed="true"]{background:rgba(14,121,165,.95);border-color:#c1f2ff;box-shadow:0 0 0 2px rgba(185,239,255,.25)}
 #reset{background:rgba(22,78,114,.85);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:15px;padding:12px 14px}
 
-/* ================= 自訂圖片開場遮罩 ================= */
+/* ================= 正常化後的封面遮罩 ================= */
 #start-overlay{
   position:fixed;inset:0;z-index:20;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   padding:0 16px max(28px,env(safe-area-inset-bottom));
   box-sizing:border-box;
   text-align:center;color:#fff;overflow:hidden;
-  background:#000;
+  background:#041524;
 }
 
 #cover-backdrop{
   position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,#000 0%,#000 68%,#f25c9b 68%,#f25c9b 100%);
+  background:
+    radial-gradient(circle at 50% 25%,rgba(27,138,196,.28),transparent 58%),
+    linear-gradient(180deg,#03101d 0%,#061d33 66%,#c94b86 100%);
 }
 
-/* 完整顯示海報（不設 width/height 100%，改用 max 限制避免裁切） */
-#cover-image {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-  object-position: center center;
-  display: block;
-  z-index: 1;
-  pointer-events: none;
+/* 滿版顯示海報，不縮小、不留白邊，並讓主視覺偏上避開底部按鈕 */
+#cover-image{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center 28%;
+  display:block;
+  z-index:1;
+  pointer-events:none;
+}
+
+/* 底部漸層遮罩，確保按鈕與提示文字在任何海報上都清楚好讀 */
+#start-overlay::after{
+  content:"";
+  position:absolute;left:0;right:0;bottom:0;height:36vh;
+  z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,21,36,0) 0%,rgba(4,21,36,.58) 52%,rgba(4,21,36,.9) 100%);
 }
 
 #cover-error{
   display:none;
-  position:absolute;top:24px;left:16px;right:16px;z-index:3;
+  position:fixed;top:24px;left:16px;right:16px;z-index:5;
   background:rgba(0,0,0,.78);color:#ff9eb8;border:1px solid #ff9eb8;
   border-radius:10px;padding:10px 12px;font-size:13px;
 }
 
 .start-actions{
-  position:fixed;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));
+  position:relative;
   z-index:4;
+  width:100%;max-width:420px;
   display:flex;flex-direction:column;align-items:center;gap:12px;
-  padding:0 20px;box-sizing:border-box;
+  padding:0 8px;box-sizing:border-box;
 }
 
 .start-hint{
   margin:0;
   font-size:13px;font-weight:500;
-  color:rgba(15,15,20,.92);
-  background:rgba(255,255,255,.55);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  padding:6px 14px;border-radius:999px;line-height:1.4;
+  color:#f2fbff;
+  background:rgba(4,22,40,.68);
+  border:1px solid rgba(174,229,255,.28);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  padding:7px 14px;border-radius:999px;line-height:1.4;
 }
 
 .btn-halo-wrap{
@@ -334,7 +341,6 @@ scene.add(anchor);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,32,24),new THREE.MeshStandardMaterial({color:0x20e49b,roughness:.5}));
 anchor.add(ball);
 
-// ================= 純程式打造 3D 伴游小魚群 =================
 const fishSchoolGroup=new THREE.Group();
 fishSchoolGroup.position.copy(anchor.position);
 scene.add(fishSchoolGroup);
