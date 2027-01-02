@@ -7,9 +7,10 @@
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041524;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none}
 #camera,#scene{position:fixed;inset:0;width:100%;height:100%}
-#camera{object-fit:cover}
+#camera{object-fit:cover;transition:transform .2s ease}
+body.front-cam #camera{transform:scaleX(-1)}
 
-/* 淺海濾鏡與氣泡 */
+/* 中層（原淺海）濾鏡與氣泡 */
 #ocean-filter{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;display:none;background:linear-gradient(180deg,rgba(0,100,155,.24),rgba(0,150,180,.13) 55%,rgba(0,70,145,.29));mix-blend-mode:screen}
 #ocean-filter::before{content:"";position:absolute;inset:-35%;background:repeating-linear-gradient(112deg,transparent 0 55px,rgba(160,245,255,.10) 70px,transparent 110px);transform-origin:center top;animation:rays 9s ease-in-out infinite alternate}
 #ocean-filter::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 45% 5%,rgba(160,240,255,.20),transparent 65%);animation:glow 6s ease-in-out infinite alternate}
@@ -27,17 +28,22 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041524;fon
 body.deep #deep-filter,body.deep #deep-flashlight{display:block}
 body.deep #sunlight,body.deep #ocean-filter{display:none!important}
 
+/* 淺層模式（陽光折射 + 柔和氣泡） */
+body.mid #sunlight{display:none!important}
+body.shallow #ocean-filter{opacity:.55}
+
 /* 陽光折射 */
-#sunlight{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;display:none;mix-blend-mode:screen;opacity:.85}
-#sunlight .sun-glow{position:absolute;inset:-10%;background:radial-gradient(ellipse 60% 48% at 26% -8%,rgba(255,251,204,.32),rgba(142,227,255,.10) 43%,transparent 76%);animation:sun-breathe 8s ease-in-out infinite alternate}
-#sunlight .sun-rays{position:absolute;left:-30%;top:-45%;width:160%;height:165%;transform-origin:35% 0%;background:repeating-conic-gradient(from 160deg at 35% 0%,rgba(255,252,215,0) 0deg,rgba(255,250,205,.14) 3deg,rgba(255,248,205,.035) 7deg,transparent 12deg,transparent 20deg);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.55) 55%,transparent 96%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.55) 55%,transparent 96%);animation:sun-sway 11s ease-in-out infinite alternate}
-#sunlight .caustics{position:absolute;inset:-20%;background:repeating-linear-gradient(112deg,transparent 0 65px,rgba(205,250,255,.075) 72px,transparent 91px),repeating-linear-gradient(65deg,transparent 0 120px,rgba(190,246,255,.045) 132px,transparent 150px);filter:blur(9px);opacity:.7;animation:caustic-drift 13s ease-in-out infinite alternate}
+#sunlight{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;display:none;mix-blend-mode:screen;opacity:.92}
+#sunlight .sun-glow{position:absolute;inset:-10%;background:radial-gradient(ellipse 60% 48% at 26% -8%,rgba(255,251,204,.38),rgba(142,227,255,.12) 43%,transparent 76%);animation:sun-breathe 8s ease-in-out infinite alternate}
+#sunlight .sun-rays{position:absolute;left:-30%;top:-45%;width:160%;height:165%;transform-origin:35% 0%;background:repeating-conic-gradient(from 160deg at 35% 0%,rgba(255,252,215,0) 0deg,rgba(255,250,205,.17) 3deg,rgba(255,248,205,.045) 7deg,transparent 12deg,transparent 20deg);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),rgba(0,0,0,.58) 55%,transparent 96%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),rgba(0,0,0,.58) 55%,transparent 96%);animation:sun-sway 11s ease-in-out infinite alternate}
+#sunlight .caustics{position:absolute;inset:-20%;background:repeating-linear-gradient(112deg,transparent 0 65px,rgba(205,250,255,.085) 72px,transparent 91px),repeating-linear-gradient(65deg,transparent 0 120px,rgba(190,246,255,.05) 132px,transparent 150px);filter:blur(9px);opacity:.78;animation:caustic-drift 13s ease-in-out infinite alternate}
 @keyframes sun-sway{from{transform:rotate(-5deg) translateX(-2%);opacity:.65}to{transform:rotate(6deg) translateX(3%);opacity:1}}
 @keyframes sun-breathe{from{opacity:.65;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
 @keyframes caustic-drift{from{transform:translate(-4%,-2%) rotate(-3deg)}to{transform:translate(4%,3%) rotate(4deg)}}
 
 #scene{pointer-events:none;z-index:2}
-#underwater-tint{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;background:linear-gradient(180deg,rgba(13,105,155,.23),rgba(7,105,154,.19) 55%,rgba(3,65,124,.29))}
+#underwater-tint{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;background:linear-gradient(180deg,rgba(13,105,155,.16),rgba(7,105,154,.12) 55%,rgba(3,65,124,.20))}
+body.mid #underwater-tint{background:linear-gradient(180deg,rgba(13,105,155,.25),rgba(7,105,154,.20) 55%,rgba(3,65,124,.30))}
 body.deep #underwater-tint{background:linear-gradient(180deg,rgba(2,35,95,.40),rgba(0,31,87,.48) 60%,rgba(0,13,53,.58))}
 
 /* ================= 潛水員面鏡 HUD 介面 ================= */
@@ -66,12 +72,14 @@ body.deep #underwater-tint{background:linear-gradient(180deg,rgba(2,35,95,.40),r
 
 #panel{display:block;position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;top:calc(max(18px,env(safe-area-inset-top)) + 72px);padding:6px 14px;border-radius:16px;background:rgba(4,20,38,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,229,255,.22);color:white;text-align:center;font-size:13px;pointer-events:none;transition:opacity .4s}
 
-#controls{position:fixed;z-index:6;left:0;right:0;bottom:max(32px,env(safe-area-inset-bottom));display:none;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 8px;box-sizing:border-box}
-button{border:0;border-radius:14px;padding:13px 18px;background:#00a9ee;color:white;font-weight:700;font-size:16px;cursor:pointer}
+#controls{position:fixed;z-index:6;left:0;right:0;bottom:max(32px,env(safe-area-inset-bottom));display:none;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;padding:0 8px;box-sizing:border-box}
+button{border:0;border-radius:14px;padding:13px 18px;background:#00a9ee;color:white;font-weight:700;font-size:16px;cursor:pointer;white-space:nowrap}
 button:disabled{opacity:.5}
-#shallow-btn,#deep-btn{background:rgba(5,29,55,.72);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:15px;padding:12px 14px}
-#shallow-btn[aria-pressed="true"],#deep-btn[aria-pressed="true"]{background:rgba(14,121,165,.95);border-color:#c1f2ff;box-shadow:0 0 0 2px rgba(185,239,255,.25)}
-#reset{background:rgba(22,78,114,.85);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:15px;padding:12px 14px}
+.mode-btn{background:rgba(5,29,55,.72);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;padding:11px 11px;border-radius:13px}
+.mode-btn[aria-pressed="true"]{background:rgba(14,121,165,.95);border-color:#c1f2ff;box-shadow:0 0 0 2px rgba(185,239,255,.25)}
+#reset{background:rgba(22,78,114,.85);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;padding:11px 11px;border-radius:13px}
+#camera-switch{background:rgba(5,29,55,.78);border:1px solid rgba(174,229,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:16px;padding:11px 12px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+#camera-switch[aria-pressed="true"]{background:rgba(14,121,165,.95);border-color:#c1f2ff;box-shadow:0 0 0 2px rgba(185,239,255,.25)}
 
 /* ================= 封面遮罩（純文字可點擊版） ================= */
 #start-overlay{
@@ -163,7 +171,7 @@ button:disabled{opacity:.5}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="shallow">
 
 <!-- 開場畫面：2027 屏東燈節封面 + 純文字點擊區 -->
 <div id="start-overlay">
@@ -211,9 +219,11 @@ button:disabled{opacity:.5}
 
 <div id="panel">準備就緒，請點擊「2027 屏東燈節」</div>
 <div id="controls">
-  <button id="shallow-btn" type="button" aria-pressed="true">☀️ 淺海</button>
-  <button id="deep-btn" type="button" aria-pressed="false">🌑 深海</button>
+  <button id="shallow-btn" class="mode-btn" type="button" aria-pressed="true">☀️ 淺層</button>
+  <button id="mid-btn" class="mode-btn" type="button" aria-pressed="false">🌊 中層</button>
+  <button id="deep-btn" class="mode-btn" type="button" aria-pressed="false">🌑 深層</button>
   <button id="reset" type="button">重新定位</button>
+  <button id="camera-switch" type="button" aria-pressed="false" aria-label="切換前後鏡頭" title="切換前後鏡頭">🔄</button>
 </div>
 
 <script type="module">
@@ -223,6 +233,7 @@ import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 
 const video=document.getElementById('camera'),status=document.getElementById('panel');
 const reset=document.getElementById('reset');
+const cameraSwitchBtn=document.getElementById('camera-switch');
 const controls=document.getElementById('controls');
 const hud=document.getElementById('hud');
 const startOverlay=document.getElementById('start-overlay');
@@ -232,6 +243,7 @@ const underwaterTint=document.getElementById('underwater-tint');
 const sunlight=document.getElementById('sunlight');
 const deepFilter=document.getElementById('deep-filter');
 const shallowBtn=document.getElementById('shallow-btn');
+const midBtn=document.getElementById('mid-btn');
 const deepBtn=document.getElementById('deep-btn');
 
 const compassTicks=document.getElementById('compass-ticks');
@@ -239,6 +251,47 @@ const compassHeading=document.getElementById('compass-heading');
 const depthText=document.getElementById('depth-text');
 const tempText=document.getElementById('temp-text');
 const depthMarker=document.getElementById('depth-marker');
+
+let currentFacingMode='environment';
+let switchingCamera=false;
+
+function stopCameraStream(){
+ const stream=video.srcObject;
+ if(stream && typeof stream.getTracks==='function'){
+  stream.getTracks().forEach(t=>t.stop());
+ }
+ video.srcObject=null;
+}
+
+async function startCameraStream(facingMode,timeoutMs=15000){
+ stopCameraStream();
+ const cameraPromise=navigator.mediaDevices.getUserMedia({
+  audio:false,
+  video:{facingMode:{ideal:facingMode}}
+ });
+ let cameraTimedOut=false;
+ cameraPromise.then(lateStream=>{
+  if(cameraTimedOut)lateStream.getTracks().forEach(t=>t.stop());
+ }).catch(()=>{});
+ let stream;
+ try{
+  stream=await withTimeout(cameraPromise,timeoutMs,'相機啟動');
+ }catch(error){
+  cameraTimedOut=true;
+  throw error;
+ }
+ video.srcObject=stream;
+ try{
+  await withTimeout(video.play(),8000,'相機畫面播放');
+ }catch(error){
+  stopCameraStream();
+  throw error;
+ }
+ currentFacingMode=facingMode;
+ const isFront=facingMode==='user';
+ document.body.classList.toggle('front-cam',isFront);
+ cameraSwitchBtn.setAttribute('aria-pressed',String(isFront));
+}
 
 let currentDepth=12.5,targetDepth=12.5,currentTemp=26,targetTemp=26,depthAnimId=null;
 function animateDepthGauge(toDepth,toTemp,markerPercent){
@@ -265,9 +318,21 @@ const fishSchool=[];
 
 function setOceanMode(mode){
  const isDeep=mode==='deep';
+ const isMid=mode==='mid';
+ const isShallow=!isDeep&&!isMid;
+
  document.body.classList.toggle('deep',isDeep);
- shallowBtn.setAttribute('aria-pressed',String(!isDeep));
+ document.body.classList.toggle('mid',isMid);
+ document.body.classList.toggle('shallow',isShallow);
+
+ shallowBtn.setAttribute('aria-pressed',String(isShallow));
+ midBtn.setAttribute('aria-pressed',String(isMid));
  deepBtn.setAttribute('aria-pressed',String(isDeep));
+
+ if(active){
+  sunlight.style.display=isShallow?'block':'none';
+  oceanFilter.style.display=isDeep?'none':'block';
+ }
 
  for(const fish of fishSchool){
   if(isDeep){
@@ -289,11 +354,14 @@ function setOceanMode(mode){
 
  if(isDeep){
   animateDepthGauge(850.0,4,82);
+ }else if(isMid){
+  animateDepthGauge(120.0,15,48);
  }else{
   animateDepthGauge(12.5,26,14);
  }
 }
 shallowBtn.addEventListener('click',()=>setOceanMode('shallow'));
+midBtn.addEventListener('click',()=>setOceanMode('mid'));
 deepBtn.addEventListener('click',()=>setOceanMode('deep'));
 
 for(let i=0;i<45;i++){
@@ -479,15 +547,7 @@ startBtn.addEventListener('click',async()=>{
    trackingGranted=typeof DeviceOrientationEvent!=='undefined';
   }
 
-  const cameraPromise=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
-  let cameraTimedOut=false;
-  cameraPromise.then(lateStream=>{if(cameraTimedOut)lateStream.getTracks().forEach(t=>t.stop())}).catch(()=>{});
-  let stream;
-  try{stream=await withTimeout(cameraPromise,15000,'相機啟動')}
-  catch(error){cameraTimedOut=true;throw error}
-  video.srcObject=stream;
-  try{await withTimeout(video.play(),8000,'相機畫面播放')}
-  catch(error){stream.getTracks().forEach(t=>t.stop());video.srcObject=null;throw error}
+  await startCameraStream('environment',15000);
 
   startOverlay.style.display='none';
   controls.style.display='flex';
@@ -517,6 +577,28 @@ startBtn.addEventListener('click',async()=>{
   startBtn.textContent='重新嘗試啟動';
   startBtn.disabled=false;
  }finally{starting=false}
+});
+
+cameraSwitchBtn.addEventListener('click',async()=>{
+ if(switchingCamera||!active)return;
+ switchingCamera=true;
+ cameraSwitchBtn.disabled=true;
+ const nextFacing=currentFacingMode==='environment'?'user':'environment';
+ const prevStatus=status.textContent;
+ status.textContent=nextFacing==='user'?'正在切換至前鏡頭…':'正在切換至後鏡頭…';
+ try{
+  await startCameraStream(nextFacing,12000);
+  status.textContent=nextFacing==='user'?'已切換至前鏡頭':'已切換至後鏡頭';
+ }catch(err){
+  console.error('切換鏡頭失敗',err);
+  try{
+   await startCameraStream(currentFacingMode,10000);
+  }catch(_){}
+  status.textContent='切換鏡頭失敗：'+(err.message||String(err))||prevStatus;
+ }finally{
+  cameraSwitchBtn.disabled=false;
+  switchingCamera=false;
+ }
 });
 
 reset.addEventListener('click',async()=>{
